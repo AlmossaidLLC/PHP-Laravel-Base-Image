@@ -3,585 +3,2057 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A highly optimized, multi-platform Docker base image for Laravel projects. Pre-configured with all essential PHP extensions, tools, and optimizations.">
-    <meta name="keywords" content="PHP, Laravel, Docker, Docker Image, PHP 8.2, PHP 8.3, PHP 8.4, Docker Hub">
+    <meta name="description" content="A production-ready, multi-platform Docker base image for Laravel. PHP 8.2 to 8.5 on Alpine, with OPcache + JIT, 16 extensions, Composer, Pest and more, for linux/amd64 and linux/arm64.">
+    <meta name="keywords" content="PHP, Laravel, Docker, Docker Image, PHP 8.2, PHP 8.3, PHP 8.4, PHP 8.5, Docker Hub, Alpine, PHP-FPM, OPcache, JIT">
+    <meta name="theme-color" content="#12122a">
     <title>PHP Laravel Base Image - AlmossaidLLC</title>
-    
+    <link rel="icon" type="image/svg+xml" href="logo-v2.svg">
+
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="PHP Laravel Base Image">
-    <meta property="og:description" content="A highly optimized, multi-platform Docker base image for Laravel projects">
+    <meta property="og:description" content="A production-ready, multi-platform Docker base image for Laravel. PHP 8.2 to 8.5, OPcache + JIT, amd64 + arm64.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://almossaidllc.github.io/PHP-Laravel-Base-Image">
-    
+    <meta name="twitter:card" content="summary">
+
+    <script>document.documentElement.classList.add('js');</script>
+
     <style>
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
         :root {
-            --primary-color: #FF2D20;
-            --secondary-color: #2496ED;
-            --php-color: #777BB4;
-            --dark-bg: #1a1a2e;
-            --light-bg: #f8f9fa;
-            --text-color: #333;
-            --text-light: #666;
-            --border-color: #e1e4e8;
-            --code-bg: #f6f8fa;
+            --laravel: #FF2D20;
+            --laravel-soft: #FF6A5F;
+            --php: #777BB4;
+            --php-soft: #A9ACE6;
+            --docker: #2496ED;
+            --docker-soft: #6CC2FF;
+            --success: #3DD68C;
+            --warning: #FFB547;
+
+            --bg: #0e0e1c;
+            --bg-alt: #12122a;
+            --surface: #1a1a2e;
+            --surface-2: #20203a;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text: #e8e8f2;
+            --text-muted: #9a9ab8;
+            --text-dim: #6b6b8a;
+
+            --radius: 16px;
+            --radius-sm: 10px;
+            --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+            --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --nav-height: 64px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: calc(var(--nav-height) + 16px);
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: var(--sans);
             line-height: 1.6;
-            color: var(--text-color);
-            background-color: #fff;
+            color: var(--text);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Header */
-        .header {
-            background: linear-gradient(135deg, var(--dark-bg) 0%, #16213e 100%);
-            color: white;
-            padding: 80px 20px;
-            text-align: center;
+        a {
+            color: inherit;
+        }
+
+        code, pre {
+            font-family: var(--mono);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--docker-soft);
+            outline-offset: 3px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ---------- Navigation ---------- */
+        .nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: var(--nav-height);
+            background: rgba(14, 14, 28, 0.6);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.3s ease, background 0.3s ease;
+        }
+
+        .nav.scrolled {
+            background: rgba(14, 14, 28, 0.85);
+            border-bottom-color: var(--border);
+        }
+
+        .nav-inner {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+
+        .brand img {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            display: block;
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.98rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--laravel-soft), var(--laravel));
+            color: #fff;
+            box-shadow: 0 6px 24px rgba(255, 45, 32, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(255, 45, 32, 0.5);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        .btn-ghost:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.28);
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 0.88rem;
+        }
+
+        /* ---------- Security banner ---------- */
+        .advisory {
             position: relative;
-            overflow: hidden;
+            background: linear-gradient(90deg, rgba(255, 45, 32, 0.18), rgba(255, 45, 32, 0.06));
+            border-bottom: 1px solid rgba(255, 45, 32, 0.3);
+            font-size: 0.92rem;
         }
 
-        .header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
-            background-size: 50px 50px;
-            animation: moveBackground 20s linear infinite;
-        }
-
-        @keyframes moveBackground {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(50px, 50px); }
-        }
-
-        .header-content {
-            position: relative;
-            z-index: 1;
-        }
-
-        .logo {
-            width: 120px;
-            height: 120px;
-            margin: 0 auto 20px;
-            background: white;
-            border-radius: 20px;
+        .advisory-inner {
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            gap: 12px;
+            padding: 10px 48px;
+            text-align: center;
+            flex-wrap: wrap;
         }
 
-        .logo svg {
-            width: 80px;
-            height: 80px;
+        .advisory strong {
+            color: #fff;
+        }
+
+        .advisory a {
+            color: var(--laravel-soft);
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .advisory a:hover {
+            text-decoration: underline;
+        }
+
+        .advisory-pill {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: var(--laravel);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .advisory-close {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            line-height: 1;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .advisory-close:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .advisory.hidden {
+            display: none;
+        }
+
+        /* ---------- Hero ---------- */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 88px 0 72px;
+            text-align: center;
+            background:
+                radial-gradient(ellipse 60% 50% at 50% 18%, rgba(255, 45, 32, 0.22), transparent 70%),
+                radial-gradient(ellipse 50% 40% at 50% 100%, rgba(36, 150, 237, 0.18), transparent 70%),
+                linear-gradient(180deg, #14142c 0%, var(--bg) 100%);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: -50px;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+            background-size: 32px 32px;
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+            animation: drift 24s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes drift {
+            from { transform: translate(0, 0); }
+            to { transform: translate(32px, 32px); }
+        }
+
+        .hero > .container {
+            position: relative;
+        }
+
+        .hero-logo {
+            width: 148px;
+            height: 148px;
+            border-radius: 33px;
+            margin: 0 auto 28px;
+            display: block;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 80px rgba(255, 45, 32, 0.25);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 4px rgba(61, 214, 140, 0.18);
         }
 
         h1 {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            font-weight: 700;
+            font-size: clamp(2.1rem, 6vw, 4rem);
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            font-weight: 800;
+            margin-bottom: 20px;
         }
 
-        .subtitle {
-            font-size: 1.3rem;
-            opacity: 0.9;
-            max-width: 700px;
-            margin: 0 auto 30px;
+        .gradient-text {
+            background: linear-gradient(90deg, var(--laravel-soft) 0%, var(--php-soft) 50%, var(--docker-soft) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            white-space: nowrap;
         }
 
-        .badges {
+        .hero-subtitle {
+            max-width: 680px;
+            margin: 0 auto 36px;
+            font-size: clamp(1.05rem, 2vw, 1.22rem);
+            color: var(--text-muted);
+        }
+
+        /* Pull command box */
+        .pull-box {
+            max-width: 620px;
+            margin: 0 auto 28px;
+            background: rgba(10, 10, 22, 0.75);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            padding: 14px;
+            text-align: left;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .tag-picker {
             display: flex;
-            gap: 10px;
-            justify-content: center;
+            gap: 6px;
+            margin-bottom: 12px;
             flex-wrap: wrap;
-            margin-bottom: 30px;
         }
 
-        .badge {
-            display: inline-block;
-            padding: 8px 16px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 20px;
-            font-size: 0.9rem;
-            backdrop-filter: blur(10px);
+        .tag-pick {
+            font-family: var(--mono);
+            font-size: 0.82rem;
+            padding: 5px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tag-pick:hover {
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+
+        .tag-pick[aria-pressed="true"] {
+            color: #fff;
+            background: rgba(255, 45, 32, 0.18);
+            border-color: rgba(255, 45, 32, 0.55);
+        }
+
+        .pull-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 10px 10px 16px;
+        }
+
+        .pull-cmd {
+            flex: 1;
+            font-family: var(--mono);
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .pull-cmd::before {
+            content: '$ ';
+            color: var(--success);
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .copy-btn.copied {
+            color: var(--success);
+            border-color: rgba(61, 214, 140, 0.5);
+            background: rgba(61, 214, 140, 0.1);
         }
 
         .cta-buttons {
             display: flex;
-            gap: 15px;
+            gap: 12px;
             justify-content: center;
             flex-wrap: wrap;
+            margin-bottom: 56px;
         }
 
-        .btn {
-            display: inline-block;
-            padding: 12px 30px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            font-size: 1rem;
-        }
-
-        .btn-primary {
-            background: var(--primary-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: #e62915;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(255,45,32,0.4);
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--dark-bg);
-        }
-
-        .btn-secondary:hover {
-            background: var(--light-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-        }
-
-        /* Container */
-        .container {
-            max-width: 1200px;
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            max-width: 820px;
             margin: 0 auto;
-            padding: 60px 20px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.02);
+            overflow: hidden;
         }
 
-        /* Features Section */
-        .features {
-            background: var(--light-bg);
+        .stat {
+            padding: 20px 12px;
         }
 
-        .section-title {
+        .stat + .stat {
+            border-left: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .stat:nth-child(1) .stat-value { color: var(--php-soft); }
+        .stat:nth-child(2) .stat-value { color: var(--docker-soft); }
+        .stat:nth-child(3) .stat-value { color: var(--laravel-soft); }
+        .stat:nth-child(4) .stat-value { color: var(--success); }
+
+        /* ---------- Sections ---------- */
+        section.block {
+            padding: 96px 0;
+        }
+
+        section.block.alt {
+            background: var(--bg-alt);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-head {
             text-align: center;
-            font-size: 2.5rem;
-            margin-bottom: 50px;
-            color: var(--dark-bg);
+            max-width: 680px;
+            margin: 0 auto 56px;
         }
 
+        .eyebrow {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--laravel-soft);
+            margin-bottom: 12px;
+        }
+
+        h2 {
+            font-size: clamp(1.9rem, 4vw, 2.6rem);
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin-bottom: 14px;
+        }
+
+        .section-head p {
+            color: var(--text-muted);
+            font-size: 1.08rem;
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            letter-spacing: -0.01em;
+        }
+
+        /* ---------- Features ---------- */
         .features-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 30px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
         }
 
-        .feature-card {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-        }
-
-        .feature-icon {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
-        }
-
-        .feature-card h3 {
-            font-size: 1.4rem;
-            margin-bottom: 10px;
-            color: var(--dark-bg);
-        }
-
-        .feature-card p {
-            color: var(--text-light);
-        }
-
-        /* Installation Section */
-        .installation {
-            background: white;
-        }
-
-        .code-block {
-            background: var(--dark-bg);
-            color: #e6e6e6;
-            padding: 20px;
-            border-radius: 8px;
-            overflow-x: auto;
-            margin: 20px 0;
+        .card {
             position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
         }
 
-        .code-block pre {
-            margin: 0;
-            font-family: 'Courier New', monospace;
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-strong);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .card h3 {
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: var(--text-muted);
             font-size: 0.95rem;
         }
 
-        .code-block code {
-            color: #e6e6e6;
+        .icon {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            margin-bottom: 18px;
         }
 
-        .code-comment {
-            color: #6a9955;
+        .icon svg {
+            width: 22px;
+            height: 22px;
         }
 
-        .copy-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: white;
-            padding: 5px 12px;
-            border-radius: 5px;
+        .icon.red { background: rgba(255, 45, 32, 0.14); color: var(--laravel-soft); }
+        .icon.purple { background: rgba(119, 123, 180, 0.2); color: var(--php-soft); }
+        .icon.blue { background: rgba(36, 150, 237, 0.16); color: var(--docker-soft); }
+        .icon.green { background: rgba(61, 214, 140, 0.14); color: var(--success); }
+
+        /* ---------- Layers (What's inside) ---------- */
+        .layers {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .layer {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 24px;
+            align-items: start;
+            padding: 24px 26px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--layer-color);
+            border-radius: var(--radius);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .layer:hover {
+            transform: translateX(4px);
+            box-shadow: -8px 0 30px -10px var(--layer-color);
+        }
+
+        .layer.red { --layer-color: var(--laravel); }
+        .layer.purple { --layer-color: var(--php); }
+        .layer.blue { --layer-color: var(--docker); }
+
+        .layer-tag {
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .layer h3 {
+            margin: 4px 0 6px;
+        }
+
+        .layer-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            font-family: var(--mono);
+            font-size: 0.82rem;
+            padding: 5px 11px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--text);
+            cursor: default;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .chip:hover {
+            border-color: var(--layer-color);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        /* ---------- Code / Quick start ---------- */
+        .tabs {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #0b0b17;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .tab-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 6px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .window-dots span {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #3a3a55;
+        }
+
+        .window-dots span:nth-child(1) { background: #ff5f57; }
+        .window-dots span:nth-child(2) { background: #febc2e; }
+        .window-dots span:nth-child(3) { background: #28c840; }
+
+        .tab {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 600;
             cursor: pointer;
-            font-size: 0.85rem;
+            white-space: nowrap;
             transition: all 0.2s ease;
         }
 
-        .copy-btn:hover {
-            background: rgba(255,255,255,0.2);
+        .tab:hover {
+            color: var(--text);
         }
 
-        /* PHP Versions */
-        .versions {
-            background: var(--light-bg);
+        .tab[aria-selected="true"] {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
         }
 
-        .version-cards {
+        .tab-panel {
+            position: relative;
+        }
+
+        .tab-panel .copy-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+        }
+
+        .code {
+            padding: 24px 26px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.75;
+            color: #d6d6e7;
+        }
+
+        .tk-c { color: #6b7394; font-style: italic; }
+        .tk-k { color: #ff7b72; }
+        .tk-s { color: #a5d6a7; }
+        .tk-v { color: #7dcfff; }
+        .tk-p { color: #c3a6ff; }
+
+        .panel-note {
+            padding: 14px 26px;
+            border-top: 1px solid var(--border);
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .panel-note code {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.06);
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-size: 0.85em;
+        }
+
+        /* ---------- Versions ---------- */
+        .version-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
         }
 
         .version-card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            border: 2px solid transparent;
-            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
         }
 
-        .version-card:hover {
-            border-color: var(--php-color);
-            transform: scale(1.05);
+        .version-card.featured {
+            border-color: rgba(255, 45, 32, 0.5);
+            background:
+                radial-gradient(ellipse at top, rgba(255, 45, 32, 0.14), transparent 70%),
+                var(--surface);
+        }
+
+        .version-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
         }
 
         .version-number {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--php-color);
-            margin-bottom: 10px;
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            color: var(--php-soft);
         }
 
-        .version-status {
+        .featured .version-number {
+            color: #fff;
+        }
+
+        .status {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .status.recommended { background: var(--laravel); color: #fff; }
+        .status.stable { background: rgba(61, 214, 140, 0.15); color: var(--success); }
+        .status.security { background: rgba(36, 150, 237, 0.16); color: var(--docker-soft); }
+        .status.eol { background: rgba(255, 181, 71, 0.15); color: var(--warning); }
+
+        .version-patch {
+            font-family: var(--mono);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .version-meta {
+            list-style: none;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .version-meta li {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .version-meta li span:last-child {
+            color: var(--text);
+            text-align: right;
+        }
+
+        .version-meta code {
             display: inline-block;
-            padding: 5px 12px;
-            background: #28a745;
-            color: white;
-            border-radius: 15px;
+            font-size: 0.78rem;
+            padding: 1px 7px;
+            margin: 1px 0 1px 4px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+        }
+
+        .version-card .copy-btn {
+            justify-content: center;
+            width: 100%;
+            padding: 9px 12px;
+        }
+
+        .tags-note {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .note {
+            display: flex;
+            gap: 14px;
+            padding: 18px 20px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+            font-size: 0.93rem;
+            color: var(--text-muted);
+        }
+
+        .note strong {
+            color: var(--text);
+        }
+
+        .note code {
+            color: var(--text);
+            font-size: 0.88em;
+        }
+
+        .note .icon {
+            margin: 0;
+            flex-shrink: 0;
+            width: 38px;
+            height: 38px;
+        }
+
+        /* ---------- Configuration ---------- */
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .config-grid > *,
+        .security-grid > *,
+        .steps li {
+            min-width: 0;
+        }
+
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-dim);
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        td code {
             font-size: 0.85rem;
+            color: var(--docker-soft);
+            word-break: break-word;
+        }
+
+        td.default code {
+            color: var(--laravel-soft);
+        }
+
+        td.desc {
+            color: var(--text-muted);
+        }
+
+        .ini-card h3 {
+            padding: 18px 20px 0;
+        }
+
+        .ini-card .code {
+            padding: 14px 20px 20px;
+            font-size: 0.86rem;
+        }
+
+        .ini-card .panel-note {
+            padding: 14px 20px;
+        }
+
+        /* ---------- Security ---------- */
+        .security-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .cve {
+            display: block;
+            text-decoration: none;
+            margin-bottom: 14px;
+        }
+
+        .cve:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .cve-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .cve-id {
+            font-family: var(--mono);
+            font-weight: 700;
+        }
+
+        .severity {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 45, 32, 0.18);
+            color: var(--laravel-soft);
+            border: 1px solid rgba(255, 45, 32, 0.4);
+        }
+
+        .cve .fixed {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .cve .fixed code {
+            color: var(--success);
+            margin-left: 6px;
+        }
+
+        .steps {
+            list-style: none;
+            counter-reset: step;
+        }
+
+        .steps li {
+            position: relative;
+            counter-increment: step;
+            padding-left: 44px;
+            margin-bottom: 18px;
+        }
+
+        .steps li:last-child {
+            margin-bottom: 0;
+        }
+
+        .steps li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: rgba(255, 45, 32, 0.16);
+            color: var(--laravel-soft);
+        }
+
+        .steps p {
+            margin-bottom: 8px;
             font-weight: 600;
         }
 
-        /* Extensions Table */
-        .extensions {
-            background: white;
-        }
-
-        .extensions-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px;
-        }
-
-        .extension-item {
-            background: var(--light-bg);
-            padding: 15px;
-            border-radius: 8px;
+        .inline-code {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 10px;
+            background: #0b0b17;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px 8px 8px 14px;
+            font-family: var(--mono);
+            font-size: 0.84rem;
         }
 
-        .extension-item::before {
+        .inline-code code {
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+        }
+
+        .tested {
+            margin-top: 20px;
+        }
+
+        .tested ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 16px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .tested li::before {
             content: '✓';
-            color: #28a745;
-            font-weight: bold;
-            font-size: 1.2rem;
+            color: var(--success);
+            font-weight: 800;
+            margin-right: 8px;
         }
 
-        /* Footer */
-        .footer {
-            background: var(--dark-bg);
-            color: white;
-            padding: 40px 20px;
+        /* ---------- Final CTA + Footer ---------- */
+        .final-cta {
+            position: relative;
+            overflow: hidden;
             text-align: center;
+            padding: 72px 32px;
+            border-radius: 24px;
+            border: 1px solid var(--border-strong);
+            background:
+                radial-gradient(ellipse 50% 80% at 0% 0%, rgba(255, 45, 32, 0.25), transparent 70%),
+                radial-gradient(ellipse 50% 80% at 100% 100%, rgba(36, 150, 237, 0.22), transparent 70%),
+                var(--surface);
+        }
+
+        .final-cta p {
+            color: var(--text-muted);
+            max-width: 540px;
+            margin: 0 auto 28px;
+            font-size: 1.08rem;
+        }
+
+        .final-cta .cta-buttons {
+            margin-bottom: 0;
+        }
+
+        .footer {
+            padding: 48px 0 40px;
+            border-top: 1px solid var(--border);
+            margin-top: 96px;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
         }
 
         .footer-links {
             display: flex;
-            gap: 30px;
-            justify-content: center;
-            margin-bottom: 20px;
+            gap: 24px;
             flex-wrap: wrap;
+            list-style: none;
         }
 
         .footer-links a {
-            color: white;
+            color: var(--text-muted);
             text-decoration: none;
-            transition: color 0.3s ease;
+            font-size: 0.92rem;
+            transition: color 0.2s ease;
         }
 
         .footer-links a:hover {
-            color: var(--primary-color);
+            color: var(--text);
         }
 
-        .footer-copyright {
-            opacity: 0.7;
-            margin-top: 20px;
+        .footer-copy {
+            margin-top: 24px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 2rem;
+        /* ---------- Reveal on scroll ---------- */
+        .js .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .js .reveal.in {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1024px) {
+            .features-grid,
+            .version-grid {
+                grid-template-columns: repeat(2, 1fr);
             }
 
-            .subtitle {
-                font-size: 1.1rem;
-            }
-
-            .section-title {
-                font-size: 2rem;
-            }
-
-            .container {
-                padding: 40px 20px;
+            .config-grid,
+            .security-grid {
+                grid-template-columns: 1fr;
             }
         }
 
-        /* Smooth scroll */
-        html {
-            scroll-behavior: smooth;
+        @media (max-width: 1000px) {
+            .nav-toggle {
+                display: grid;
+                place-items: center;
+            }
+
+            .nav-actions .btn {
+                display: none;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: var(--nav-height);
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px 16px 16px;
+                background: rgba(14, 14, 28, 0.97);
+                border-bottom: 1px solid var(--border);
+                display: none;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-links a {
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .layer {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .tags-note {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            section.block {
+                padding: 72px 0;
+            }
+
+            .hero {
+                padding: 64px 0 56px;
+            }
+
+            .features-grid,
+            .version-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat:nth-child(3) {
+                border-left: none;
+            }
+
+            .stat:nth-child(n + 3) {
+                border-top: 1px solid var(--border);
+            }
+
+            .advisory-inner {
+                padding: 10px 44px 10px 16px;
+            }
+
+            .tested ul {
+                grid-template-columns: 1fr;
+            }
+
+            .pull-cmd {
+                white-space: normal;
+                word-break: break-all;
+                font-size: 0.88rem;
+            }
+
+            .code {
+                font-size: 0.82rem;
+                padding: 56px 18px 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+
+            html {
+                scroll-behavior: auto;
+            }
+
+            .js .reveal {
+                opacity: 1;
+                transform: none;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-content">
-            <img src="logo.svg" alt="PHP Laravel Base Image Logo" class="logo">
+    <!-- Navigation -->
+    <nav class="nav" id="nav" aria-label="Main">
+        <div class="container nav-inner">
+            <a href="#top" class="brand">
+                <img src="logo-v2.svg" alt="" width="32" height="32">
+                <span>PHP Laravel Base</span>
+            </a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#inside">What's Inside</a></li>
+                <li><a href="#quick-start">Quick Start</a></li>
+                <li><a href="#versions">Versions</a></li>
+                <li><a href="#configuration">Configuration</a></li>
+                <li><a href="#security">Security</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="https://github.com/AlmossaidLLC/PHP-Laravel-Base-Image" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+                    GitHub
+                </a>
+                <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
 
-            <h1>PHP Laravel Base Image</h1>
-            <p class="subtitle">A highly optimized, multi-platform Docker base image for Laravel projects. Pre-configured with all essential PHP extensions, tools, and optimizations for production-ready applications.</p>
-            
-            <div class="badges">
-                <span class="badge">🐘 PHP 8.2 | 8.3 | 8.4</span>
-                <span class="badge">🚀 Laravel Ready</span>
-                <span class="badge">🐳 Docker Multi-Platform</span>
-                <span class="badge">⚡ OPcache + JIT</span>
+    <!-- Security advisory banner -->
+    <div class="advisory" id="advisory" role="region" aria-label="Security advisory">
+        <div class="advisory-inner">
+            <span class="advisory-pill">Security</span>
+            <span><strong>All tags rebuilt on Oct 22, 2026</strong> to fix two critical PHP-FPM RCE vulnerabilities.</span>
+            <a href="#security">Re-pull your tag &rarr;</a>
+        </div>
+        <button class="advisory-close" id="advisory-close" aria-label="Dismiss security notice">&times;</button>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero" id="top">
+        <div class="container">
+            <img src="logo-v2.svg" alt="PHP Laravel Base Image logo" class="hero-logo" width="148" height="148">
+
+            <div class="hero-eyebrow">
+                <span class="dot"></span>
+                PHP 8.2 &middot; 8.3 &middot; 8.4 &middot; 8.5 &mdash; patched &amp; tested
+            </div>
+
+            <h1>The <span class="gradient-text">production-ready</span><br>base image for Laravel</h1>
+
+            <p class="hero-subtitle">Alpine + PHP-FPM with OPcache and JIT, 16 extensions and all the tools you need, built for <code>linux/amd64</code> and <code>linux/arm64</code>. Just add your code.</p>
+
+            <div class="pull-box">
+                <div class="tag-picker" role="group" aria-label="Choose an image tag">
+                    <button class="tag-pick" data-tag="latest" aria-pressed="true">latest</button>
+                    <button class="tag-pick" data-tag="8.5" aria-pressed="false">8.5</button>
+                    <button class="tag-pick" data-tag="8.4" aria-pressed="false">8.4</button>
+                    <button class="tag-pick" data-tag="8.3" aria-pressed="false">8.3</button>
+                    <button class="tag-pick" data-tag="8.2" aria-pressed="false">8.2</button>
+                </div>
+                <div class="pull-row">
+                    <code class="pull-cmd" id="pull-cmd">docker pull almossaidllc/php-laravel-base:latest</code>
+                    <button class="copy-btn" data-copy-target="pull-cmd" aria-label="Copy pull command">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                        <span class="copy-label">Copy</span>
+                    </button>
+                </div>
             </div>
 
             <div class="cta-buttons">
-                <a href="https://hub.docker.com/r/almossaidllc/php-laravel-base" class="btn btn-primary" target="_blank">View on Docker Hub</a>
-                <a href="https://github.com/AlmossaidLLC/PHP-Laravel-Base-Image" class="btn btn-secondary" target="_blank">View on GitHub</a>
+                <a href="https://hub.docker.com/r/almossaidllc/php-laravel-base" class="btn btn-primary" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                    View on Docker Hub
+                </a>
+                <a href="#quick-start" class="btn btn-ghost">
+                    Quick start
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </a>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">PHP versions</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">2</div>
+                    <div class="stat-label">Architectures</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">16</div>
+                    <div class="stat-label">PHP extensions</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">9</div>
+                    <div class="stat-label">Global tools</div>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- Features Section -->
-    <section class="features">
-        <div class="container">
-            <h2 class="section-title">Why Choose This Image?</h2>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">🚀</div>
-                    <h3>Optimized for Laravel</h3>
-                    <p>Pre-configured PHP settings and extensions specifically tuned for Laravel applications, ensuring optimal performance out of the box.</p>
+    <main>
+        <!-- Features -->
+        <section class="block" id="features">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="eyebrow">Why this image</span>
+                    <h2>Everything Laravel needs, nothing it doesn't</h2>
+                    <p>One base image for every project: same extensions, same tools, same tuning, on every machine and every server.</p>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🏗️</div>
-                    <h3>Multi-Platform Support</h3>
-                    <p>Built for both linux/amd64 and linux/arm64 architectures, perfect for development on M1/M2 Macs and deployment anywhere.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📦</div>
-                    <h3>Multiple PHP Versions</h3>
-                    <p>Available in PHP 8.2, 8.3, and 8.4 variants. Stay up-to-date with the latest PHP features and security updates.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">⚡</div>
-                    <h3>OPcache + JIT Enabled</h3>
-                    <p>PHP OPcache with JIT compilation enabled for maximum runtime performance, significantly reducing execution time.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🛠️</div>
-                    <h3>Essential Tools Included</h3>
-                    <p>Comes with Composer, Laravel Installer, PHPUnit, Pest, PHP-CS-Fixer, and Laravel Envoy pre-installed globally.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🔒</div>
-                    <h3>Security First</h3>
-                    <p>Non-root user available, minimal attack surface, and regularly updated dependencies for secure deployments.</p>
+                <div class="features-grid">
+                    <article class="card reveal">
+                        <div class="icon red">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg>
+                        </div>
+                        <h3>Tuned for Laravel</h3>
+                        <p>512M memory limit, 100M uploads, large realpath cache and <code>max_input_vars</code> set for real apps.</p>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon red">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        </div>
+                        <h3>OPcache + JIT</h3>
+                        <p>OPcache on for FPM and CLI, with JIT in tracing mode and a 128M buffer. Every knob is an env var.</p>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon blue">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/></svg>
+                        </div>
+                        <h3>amd64 + arm64</h3>
+                        <p>Every tag is a multi-platform manifest: Apple Silicon laptops, Graviton and x86 servers all pull natively.</p>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon purple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>
+                        </div>
+                        <h3>PHP 8.2 to 8.5</h3>
+                        <p>Pinned to exact patch releases. Follow a minor tag for fixes, or pin a patch tag for reproducible builds.</p>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon purple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6m8 14h8"/></svg>
+                        </div>
+                        <h3>Tools included</h3>
+                        <p>Composer, Laravel Installer, Envoy, Pest, PHPUnit, PHP-CS-Fixer and PHP_CodeSniffer, ready on the PATH.</p>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <h3>Security first</h3>
+                        <p>Non-root <code>appuser</code> (uid 1000), Alpine packages upgraded at build time, and fast rebuilds on PHP security releases.</p>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        </div>
+                        <h3>Tested every release</h3>
+                        <p>Each tag is smoke-tested on both architectures: PHP version, extensions, OPcache, php-fpm and tools.</p>
+                    </article>
+                    <article class="card reveal">
+                        <div class="icon blue">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        </div>
+                        <h3>Health check built in</h3>
+                        <p>A Docker <code>HEALTHCHECK</code> validates the php-fpm config every 30s, so orchestrators know when it's ready.</p>
+                    </article>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Installation Section -->
-    <section class="installation">
-        <div class="container">
-            <h2 class="section-title">Quick Start</h2>
-            
-            <h3 style="margin-bottom: 15px;">📥 Pull the Image</h3>
-            <div class="code-block">
-                <button class="copy-btn" onclick="copyCode(this, 'code1')">Copy</button>
-                <pre id="code1"><code><span class="code-comment"># Pull latest (PHP 8.4)</span>
-docker pull almossaidllc/php-laravel-base:latest
-
-<span class="code-comment"># Or specific PHP version</span>
-docker pull almossaidllc/php-laravel-base:8.3
-docker pull almossaidllc/php-laravel-base:8.2</code></pre>
+        <!-- What's inside -->
+        <section class="block alt" id="inside">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="eyebrow">What's inside</span>
+                    <h2>Three layers, one image</h2>
+                    <p>Built the same way as the logo: a solid Alpine base, a fully loaded PHP runtime, and the Laravel tooling on top.</p>
+                </div>
+                <div class="layers">
+                    <div class="layer red reveal">
+                        <div>
+                            <div class="layer-tag">Layer 3</div>
+                            <h3>Laravel tooling</h3>
+                            <p class="layer-desc">Global Composer packages and runtime helpers.</p>
+                        </div>
+                        <div class="chips">
+                            <span class="chip" title="PHP dependency manager">composer</span>
+                            <span class="chip" title="Create Laravel projects">laravel new</span>
+                            <span class="chip" title="Deployment scripting">envoy</span>
+                            <span class="chip" title="Modern testing framework">pest</span>
+                            <span class="chip" title="Testing framework">phpunit</span>
+                            <span class="chip" title="Code style fixer">php-cs-fixer</span>
+                            <span class="chip" title="Code standards">phpcs / phpcbf</span>
+                            <span class="chip" title="Asset compilation">node &amp; npm</span>
+                            <span class="chip" title="Process manager for queues and schedulers">supervisor</span>
+                        </div>
+                    </div>
+                    <div class="layer purple reveal">
+                        <div>
+                            <div class="layer-tag">Layer 2</div>
+                            <h3>PHP-FPM runtime</h3>
+                            <p class="layer-desc">16 extensions, OPcache + JIT, Laravel-tuned php.ini.</p>
+                        </div>
+                        <div class="chips">
+                            <span class="chip" title="MySQL database">pdo_mysql</span>
+                            <span class="chip" title="PostgreSQL database">pdo_pgsql</span>
+                            <span class="chip" title="MySQL improved">mysqli</span>
+                            <span class="chip" title="Redis cache / queue">redis</span>
+                            <span class="chip" title="Image processing">gd</span>
+                            <span class="chip" title="ImageMagick support">imagick</span>
+                            <span class="chip" title="Image metadata">exif</span>
+                            <span class="chip" title="Internationalization">intl</span>
+                            <span class="chip" title="Multibyte strings">mbstring</span>
+                            <span class="chip" title="Arbitrary precision math">bcmath</span>
+                            <span class="chip" title="Bytecode caching + JIT">opcache</span>
+                            <span class="chip" title="Process control (queues)">pcntl</span>
+                            <span class="chip" title="Socket communication">sockets</span>
+                            <span class="chip" title="ZIP archives">zip</span>
+                            <span class="chip" title="SOAP protocol">soap</span>
+                            <span class="chip" title="XSL transformations">xsl</span>
+                        </div>
+                    </div>
+                    <div class="layer blue reveal">
+                        <div>
+                            <div class="layer-tag">Layer 1</div>
+                            <h3>Alpine base</h3>
+                            <p class="layer-desc">Official <code>php:*-fpm-alpine</code>, upgraded at build time.</p>
+                        </div>
+                        <div class="chips">
+                            <span class="chip" title="Both architectures on every tag">linux/amd64</span>
+                            <span class="chip" title="Both architectures on every tag">linux/arm64</span>
+                            <span class="chip" title="uid 1000, group appgroup">appuser</span>
+                            <span class="chip" title="Database CLI clients">mysql-client</span>
+                            <span class="chip" title="Database CLI clients">postgresql-client</span>
+                            <span class="chip">git</span>
+                            <span class="chip">curl</span>
+                            <span class="chip">bash</span>
+                            <span class="chip">imagemagick</span>
+                            <span class="chip" title="php-fpm listens on port 9000">EXPOSE 9000</span>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </section>
 
-            <h3 style="margin: 30px 0 15px;">🚀 Use in Your Dockerfile</h3>
-            <div class="code-block">
-                <button class="copy-btn" onclick="copyCode(this, 'code2')">Copy</button>
-                <pre id="code2"><code>FROM almossaidllc/php-laravel-base:8.3
+        <!-- Quick start -->
+        <section class="block" id="quick-start">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="eyebrow">Quick start</span>
+                    <h2>From zero to running in a minute</h2>
+                    <p>Use it as the <code>FROM</code> of your app image, in Compose, or as a throwaway toolbox.</p>
+                </div>
 
-WORKDIR /var/www/html
+                <div class="tabs reveal">
+                    <div class="tab-bar" role="tablist" aria-label="Quick start examples">
+                        <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                        <button class="tab" role="tab" id="tab-dockerfile" aria-selected="true" aria-controls="panel-dockerfile">Dockerfile</button>
+                        <button class="tab" role="tab" id="tab-compose" aria-selected="false" aria-controls="panel-compose" tabindex="-1">docker-compose.yml</button>
+                        <button class="tab" role="tab" id="tab-new" aria-selected="false" aria-controls="panel-new" tabindex="-1">New project</button>
+                        <button class="tab" role="tab" id="tab-test" aria-selected="false" aria-controls="panel-test" tabindex="-1">Run tests</button>
+                    </div>
 
-<span class="code-comment"># Copy application</span>
-COPY . .
+                    <div class="tab-panel" role="tabpanel" id="panel-dockerfile" aria-labelledby="tab-dockerfile">
+                        <button class="copy-btn" data-copy-target="code-dockerfile" aria-label="Copy Dockerfile">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                            <span class="copy-label">Copy</span>
+                        </button>
+<pre class="code" id="code-dockerfile"><code><span class="tk-k">FROM</span> <span class="tk-v">almossaidllc/php-laravel-base:8.5</span>
 
-<span class="code-comment"># Install dependencies</span>
-RUN composer install --no-dev --optimize-autoloader
+<span class="tk-k">WORKDIR</span> /var/www/html
 
-<span class="code-comment"># Set permissions</span>
-RUN chown -R appuser:appgroup storage bootstrap/cache
+<span class="tk-c"># Copy application</span>
+<span class="tk-k">COPY</span> . .
 
-USER appuser
+<span class="tk-c"># Install dependencies</span>
+<span class="tk-k">RUN</span> composer install <span class="tk-p">--no-dev --optimize-autoloader</span>
 
-CMD ["php-fpm"]</code></pre>
-            </div>
+<span class="tk-c"># Set permissions</span>
+<span class="tk-k">RUN</span> chown <span class="tk-p">-R</span> appuser:appgroup storage bootstrap/cache
 
-            <h3 style="margin: 30px 0 15px;">🎨 Create New Laravel Project</h3>
-            <div class="code-block">
-                <button class="copy-btn" onclick="copyCode(this, 'code3')">Copy</button>
-                <pre id="code3"><code>docker run --rm -v $(pwd):/app -w /app \
-    almossaidllc/php-laravel-base:8.3 \
+<span class="tk-k">USER</span> appuser
+
+<span class="tk-k">CMD</span> [<span class="tk-s">"php-fpm"</span>]</code></pre>
+                        <div class="panel-note">php-fpm listens on port <code>9000</code>. Put Caddy or Nginx in front of it.</div>
+                    </div>
+
+                    <div class="tab-panel" role="tabpanel" id="panel-compose" aria-labelledby="tab-compose" hidden>
+                        <button class="copy-btn" data-copy-target="code-compose" aria-label="Copy docker-compose.yml">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                            <span class="copy-label">Copy</span>
+                        </button>
+<pre class="code" id="code-compose"><code><span class="tk-k">services:</span>
+  <span class="tk-k">app:</span>
+    <span class="tk-k">image:</span> <span class="tk-v">almossaidllc/php-laravel-base:8.5</span>
+    <span class="tk-k">volumes:</span>
+      - ./:/var/www/html
+    <span class="tk-k">environment:</span>
+      <span class="tk-c"># Development: pick up code changes without restarting</span>
+      <span class="tk-k">PHP_OPCACHE_VALIDATE_TIMESTAMPS:</span> <span class="tk-s">1</span>
+    <span class="tk-k">depends_on:</span> [mysql, redis]
+
+  <span class="tk-k">caddy:</span>
+    <span class="tk-k">image:</span> <span class="tk-v">caddy:alpine</span>
+    <span class="tk-k">ports:</span> [<span class="tk-s">"80:80"</span>, <span class="tk-s">"443:443"</span>]
+    <span class="tk-k">volumes:</span>
+      - ./:/var/www/html
+      - ./Caddyfile:/etc/caddy/Caddyfile
+
+  <span class="tk-k">mysql:</span>
+    <span class="tk-k">image:</span> <span class="tk-v">mysql:8.0</span>
+    <span class="tk-k">environment:</span>
+      <span class="tk-k">MYSQL_DATABASE:</span> <span class="tk-s">laravel</span>
+      <span class="tk-k">MYSQL_ROOT_PASSWORD:</span> <span class="tk-s">secret</span>
+
+  <span class="tk-k">redis:</span>
+    <span class="tk-k">image:</span> <span class="tk-v">redis:alpine</span></code></pre>
+                        <div class="panel-note">In production, leave <code>PHP_OPCACHE_VALIDATE_TIMESTAMPS</code> at its default <code>0</code> for maximum speed.</div>
+                    </div>
+
+                    <div class="tab-panel" role="tabpanel" id="panel-new" aria-labelledby="tab-new" hidden>
+                        <button class="copy-btn" data-copy-target="code-new" aria-label="Copy command">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                            <span class="copy-label">Copy</span>
+                        </button>
+<pre class="code" id="code-new"><code><span class="tk-c"># Create a new Laravel app without installing PHP locally</span>
+docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/app <span class="tk-p">-w</span> /app \
+    <span class="tk-v">almossaidllc/php-laravel-base:8.5</span> \
     laravel new my-project</code></pre>
-            </div>
-        </div>
-    </section>
+                        <div class="panel-note">Composer and the Laravel Installer are already on the <code>PATH</code>.</div>
+                    </div>
 
-    <!-- PHP Versions -->
-    <section class="versions">
-        <div class="container">
-            <h2 class="section-title">Available PHP Versions</h2>
-            <div class="version-cards">
-                <div class="version-card">
-                    <div class="version-number">8.2</div>
-                    <p style="margin-bottom: 10px;">Stable Release</p>
-                    <span class="version-status">Available</span>
-                </div>
-                <div class="version-card">
-                    <div class="version-number">8.3</div>
-                    <p style="margin-bottom: 10px;">Current Stable</p>
-                    <span class="version-status">Available</span>
-                </div>
-                <div class="version-card">
-                    <div class="version-number">8.4</div>
-                    <p style="margin-bottom: 10px;">Latest</p>
-                    <span class="version-status" style="background: #FF2D20;">Recommended</span>
+                    <div class="tab-panel" role="tabpanel" id="panel-test" aria-labelledby="tab-test" hidden>
+                        <button class="copy-btn" data-copy-target="code-test" aria-label="Copy commands">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                            <span class="copy-label">Copy</span>
+                        </button>
+<pre class="code" id="code-test"><code><span class="tk-c"># Run Pest</span>
+docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/var/www/html <span class="tk-v">almossaidllc/php-laravel-base:8.5</span> pest
+
+<span class="tk-c"># Run PHPUnit</span>
+docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/var/www/html <span class="tk-v">almossaidllc/php-laravel-base:8.5</span> phpunit
+
+<span class="tk-c"># Fix code style</span>
+docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/var/www/html <span class="tk-v">almossaidllc/php-laravel-base:8.5</span> php-cs-fixer fix</code></pre>
+                        <div class="panel-note">Test your app on every PHP version by changing only the tag.</div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Extensions -->
-    <section class="extensions">
-        <div class="container">
-            <h2 class="section-title">Included PHP Extensions</h2>
-            <div class="extensions-grid">
-                <div class="extension-item">pdo_mysql</div>
-                <div class="extension-item">pdo_pgsql</div>
-                <div class="extension-item">mysqli</div>
-                <div class="extension-item">redis</div>
-                <div class="extension-item">gd</div>
-                <div class="extension-item">imagick</div>
-                <div class="extension-item">exif</div>
-                <div class="extension-item">intl</div>
-                <div class="extension-item">mbstring</div>
-                <div class="extension-item">bcmath</div>
-                <div class="extension-item">opcache</div>
-                <div class="extension-item">pcntl</div>
-                <div class="extension-item">sockets</div>
-                <div class="extension-item">zip</div>
-                <div class="extension-item">soap</div>
-                <div class="extension-item">xsl</div>
-            </div>
+        <!-- Versions -->
+        <section class="block alt" id="versions">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="eyebrow">Versions &amp; tags</span>
+                    <h2>Pick your PHP</h2>
+                    <p>All tags are multi-platform and were rebuilt on the latest patched PHP releases.</p>
+                </div>
 
-            <h3 style="margin: 50px 0 20px; text-align: center; font-size: 1.8rem;">Global Tools</h3>
-            <div class="extensions-grid">
-                <div class="extension-item">Composer</div>
-                <div class="extension-item">Laravel Installer</div>
-                <div class="extension-item">Laravel Envoy</div>
-                <div class="extension-item">PHPUnit</div>
-                <div class="extension-item">Pest</div>
-                <div class="extension-item">PHP-CS-Fixer</div>
-                <div class="extension-item">Node.js & npm</div>
-                <div class="extension-item">Supervisor</div>
+                <div class="version-grid">
+                    <article class="card version-card featured reveal">
+                        <div class="version-top">
+                            <div class="version-number">8.5</div>
+                            <span class="status recommended">Recommended</span>
+                        </div>
+                        <div class="version-patch">PHP 8.5.12</div>
+                        <ul class="version-meta">
+                            <li><span>Tags</span><span><code>latest</code> <code>8.5</code> <code>8.5.12</code></span></li>
+                            <li><span>Status</span><span>Newest release</span></li>
+                            <li><span>Size</span><span>~355 MB</span></li>
+                        </ul>
+                        <button class="copy-btn" data-copy="docker pull almossaidllc/php-laravel-base:8.5">
+                            <span class="copy-label">Copy pull command</span>
+                        </button>
+                    </article>
+                    <article class="card version-card reveal">
+                        <div class="version-top">
+                            <div class="version-number">8.4</div>
+                            <span class="status stable">Stable</span>
+                        </div>
+                        <div class="version-patch">PHP 8.4.27</div>
+                        <ul class="version-meta">
+                            <li><span>Tags</span><span><code>8.4</code> <code>8.4.27</code></span></li>
+                            <li><span>Status</span><span>Active support</span></li>
+                            <li><span>Size</span><span>~385 MB</span></li>
+                        </ul>
+                        <button class="copy-btn" data-copy="docker pull almossaidllc/php-laravel-base:8.4">
+                            <span class="copy-label">Copy pull command</span>
+                        </button>
+                    </article>
+                    <article class="card version-card reveal">
+                        <div class="version-top">
+                            <div class="version-number">8.3</div>
+                            <span class="status security">Security</span>
+                        </div>
+                        <div class="version-patch">PHP 8.3.36</div>
+                        <ul class="version-meta">
+                            <li><span>Tags</span><span><code>8.3</code> <code>8.3.36</code></span></li>
+                            <li><span>Status</span><span>Fixes until Dec 2027</span></li>
+                            <li><span>Size</span><span>~382 MB</span></li>
+                        </ul>
+                        <button class="copy-btn" data-copy="docker pull almossaidllc/php-laravel-base:8.3">
+                            <span class="copy-label">Copy pull command</span>
+                        </button>
+                    </article>
+                    <article class="card version-card reveal">
+                        <div class="version-top">
+                            <div class="version-number">8.2</div>
+                            <span class="status eol">EOL soon</span>
+                        </div>
+                        <div class="version-patch">PHP 8.2.35</div>
+                        <ul class="version-meta">
+                            <li><span>Tags</span><span><code>8.2</code> <code>8.2.35</code></span></li>
+                            <li><span>Status</span><span>End of life Dec 31, 2026</span></li>
+                            <li><span>Size</span><span>~380 MB</span></li>
+                        </ul>
+                        <button class="copy-btn" data-copy="docker pull almossaidllc/php-laravel-base:8.2">
+                            <span class="copy-label">Copy pull command</span>
+                        </button>
+                    </article>
+                </div>
+
+                <div class="tags-note">
+                    <div class="note reveal">
+                        <div class="icon green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                        </div>
+                        <div><strong>Minor tags</strong> like <code>8.4</code> always point to the newest patched build. Use them to receive security fixes automatically.</div>
+                    </div>
+                    <div class="note reveal">
+                        <div class="icon purple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                        </div>
+                        <div><strong>Patch tags</strong> like <code>8.4.27</code> never change. Use them for fully reproducible builds. <code>latest</code> now points to PHP 8.5.</div>
+                    </div>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+
+        <!-- Configuration -->
+        <section class="block" id="configuration">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="eyebrow">Configuration</span>
+                    <h2>Fast by default, tunable when needed</h2>
+                    <p>Change OPcache and JIT with environment variables, or mount your own php.ini.</p>
+                </div>
+
+                <div class="config-grid">
+                    <div class="table-wrap reveal">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Variable</th>
+                                    <th scope="col">Default</th>
+                                    <th scope="col">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>PHP_OPCACHE_VALIDATE_TIMESTAMPS</code></td>
+                                    <td class="default"><code>0</code></td>
+                                    <td class="desc">Set to <code>1</code> in development to pick up file changes</td>
+                                </tr>
+                                <tr>
+                                    <td><code>PHP_OPCACHE_MEMORY_CONSUMPTION</code></td>
+                                    <td class="default"><code>256</code></td>
+                                    <td class="desc">OPcache memory in MB</td>
+                                </tr>
+                                <tr>
+                                    <td><code>PHP_OPCACHE_MAX_ACCELERATED_FILES</code></td>
+                                    <td class="default"><code>20000</code></td>
+                                    <td class="desc">Maximum number of cached scripts</td>
+                                </tr>
+                                <tr>
+                                    <td><code>PHP_OPCACHE_JIT_BUFFER_SIZE</code></td>
+                                    <td class="default"><code>128M</code></td>
+                                    <td class="desc">Memory reserved for JIT-compiled code</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card ini-card reveal" style="padding: 0;">
+                        <h3>Default php.ini</h3>
+<pre class="code"><code><span class="tk-k">memory_limit</span>        = <span class="tk-s">512M</span>
+<span class="tk-k">upload_max_filesize</span> = <span class="tk-s">100M</span>
+<span class="tk-k">post_max_size</span>       = <span class="tk-s">100M</span>
+<span class="tk-k">max_execution_time</span>  = <span class="tk-s">300</span>
+<span class="tk-k">max_input_vars</span>      = <span class="tk-s">5000</span>
+<span class="tk-k">realpath_cache_size</span> = <span class="tk-s">4096K</span>
+<span class="tk-k">realpath_cache_ttl</span>  = <span class="tk-s">600</span>
+<span class="tk-k">opcache.jit</span>         = <span class="tk-s">1255</span></code></pre>
+                        <div class="panel-note">Override by mounting a file to <code>/usr/local/etc/php/conf.d/99-custom.ini</code>.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Security -->
+        <section class="block alt" id="security">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="eyebrow">Security</span>
+                    <h2>October 2026: critical PHP-FPM fixes</h2>
+                    <p>Two unauthenticated remote code execution vulnerabilities affect PHP-FPM. All images published before Oct 22, 2026 are vulnerable, and there is no workaround.</p>
+                </div>
+
+                <div class="security-grid">
+                    <div>
+                        <a class="card cve reveal" href="https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w" target="_blank" rel="noopener">
+                            <div class="cve-top">
+                                <span class="cve-id">CVE-2026-109618</span>
+                                <span class="severity">Critical</span>
+                            </div>
+                            <p>Remote code execution via out-of-memory corruption.</p>
+                            <div class="fixed">Fixed in <code>8.2.35</code> <code>8.3.36</code> <code>8.4.27</code> <code>8.5.12</code></div>
+                        </a>
+                        <a class="card cve reveal" href="https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp" target="_blank" rel="noopener">
+                            <div class="cve-top">
+                                <span class="cve-id">CVE-2026-109619</span>
+                                <span class="severity">Critical</span>
+                            </div>
+                            <p>Remote code execution via stale global state (use-after-free).</p>
+                            <div class="fixed">Fixed in <code>8.2.35</code> <code>8.3.36</code> <code>8.4.27</code> <code>8.5.12</code></div>
+                        </a>
+
+                        <div class="card tested reveal">
+                            <h3>Every tag is tested before release</h3>
+                            <ul>
+                                <li>Patched PHP version</li>
+                                <li>All extensions load</li>
+                                <li>OPcache enabled</li>
+                                <li>No startup warnings</li>
+                                <li>php-fpm config and startup</li>
+                                <li>Tools installed</li>
+                                <li>Non-root <code>appuser</code></li>
+                                <li>amd64 and arm64</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card reveal">
+                        <h3 style="margin-bottom: 20px;">How to update</h3>
+                        <ol class="steps">
+                            <li>
+                                <p>Pull the patched base image</p>
+                                <div class="inline-code">
+                                    <code id="step-1">docker pull almossaidllc/php-laravel-base:8.4</code>
+                                    <button class="copy-btn" data-copy-target="step-1" aria-label="Copy command"><span class="copy-label">Copy</span></button>
+                                </div>
+                            </li>
+                            <li>
+                                <p>Rebuild your app image without cache</p>
+                                <div class="inline-code">
+                                    <code id="step-2">docker build --pull --no-cache -t my-app .</code>
+                                    <button class="copy-btn" data-copy-target="step-2" aria-label="Copy command"><span class="copy-label">Copy</span></button>
+                                </div>
+                            </li>
+                            <li>
+                                <p>Verify the PHP version</p>
+                                <div class="inline-code">
+                                    <code id="step-3">docker run --rm my-app php -v</code>
+                                    <button class="copy-btn" data-copy-target="step-3" aria-label="Copy command"><span class="copy-label">Copy</span></button>
+                                </div>
+                            </li>
+                        </ol>
+                        <p style="margin-top: 22px; font-size: 0.88rem; color: var(--text-muted);">
+                            See the <a href="https://www.php.net/archive/2026.php" target="_blank" rel="noopener" style="color: var(--laravel-soft);">PHP security advisory</a> for details.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA -->
+        <section class="block" style="padding-bottom: 0;">
+            <div class="container">
+                <div class="final-cta reveal">
+                    <h2>Ship your next Laravel app on a solid base</h2>
+                    <p>Free and open source under the MIT license. Pull it, build on it, and open an issue if something is missing.</p>
+                    <div class="cta-buttons">
+                        <a href="https://hub.docker.com/r/almossaidllc/php-laravel-base" class="btn btn-primary" target="_blank" rel="noopener">View on Docker Hub</a>
+                        <a href="https://github.com/AlmossaidLLC/PHP-Laravel-Base-Image" class="btn btn-ghost" target="_blank" rel="noopener">Star on GitHub</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <div class="footer-links">
-                <a href="https://github.com/AlmossaidLLC/PHP-Laravel-Base-Image" target="_blank">GitHub Repository</a>
-                <a href="https://hub.docker.com/r/almossaidllc/php-laravel-base" target="_blank">Docker Hub</a>
-                <a href="https://github.com/AlmossaidLLC/PHP-Laravel-Base-Image/issues" target="_blank">Report Issues</a>
-                <a href="https://github.com/AlmossaidLLC/PHP-Laravel-Base-Image/blob/main/README.md" target="_blank">Documentation</a>
+            <div class="footer-inner">
+                <a href="#top" class="brand">
+                    <img src="logo-v2.svg" alt="" width="32" height="32">
+                    <span>PHP Laravel Base Image</span>
+                </a>
+                <ul class="footer-links">
+                    <li><a href="https://github.com/AlmossaidLLC/PHP-Laravel-Base-Image" target="_blank" rel="noopener">GitHub</a></li>
+                    <li><a href="https://hub.docker.com/r/almossaidllc/php-laravel-base" target="_blank" rel="noopener">Docker Hub</a></li>
+                    <li><a href="https://github.com/AlmossaidLLC/PHP-Laravel-Base-Image/blob/main/README.md" target="_blank" rel="noopener">Documentation</a></li>
+                    <li><a href="https://github.com/AlmossaidLLC/PHP-Laravel-Base-Image/issues" target="_blank" rel="noopener">Report an issue</a></li>
+                </ul>
             </div>
-            <div class="footer-copyright">
-                <p>&copy; 2025 AlmossaidLLC. Built with ❤️ for the Laravel community.</p>
-                <p style="margin-top: 10px; font-size: 0.9rem;">Maintained by Abdelilah EZZOUINI</p>
+            <div class="footer-copy">
+                &copy; 2026 AlmossaidLLC &middot; MIT License &middot; Maintained by Abdelilah EZZOUINI &middot; Built with ❤️ for the Laravel community.
             </div>
         </div>
     </footer>
 
     <script>
-        function copyCode(button, codeId) {
-            const code = document.getElementById(codeId).textContent;
-            navigator.clipboard.writeText(code).then(() => {
-                const originalText = button.textContent;
-                button.textContent = 'Copied!';
-                button.style.background = 'rgba(40, 167, 69, 0.3)';
-                setTimeout(() => {
-                    button.textContent = originalText;
-                    button.style.background = 'rgba(255,255,255,0.1)';
-                }, 2000);
-            });
+        async function copyText(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) {
+                const area = document.createElement('textarea');
+                area.value = text;
+                area.style.position = 'fixed';
+                area.style.opacity = '0';
+                document.body.appendChild(area);
+                area.select();
+                const ok = document.execCommand('copy');
+                area.remove();
+                return ok;
+            }
         }
+
+        document.addEventListener('click', async (event) => {
+            const button = event.target.closest('[data-copy], [data-copy-target]');
+            if (!button) return;
+
+            const text = button.dataset.copy ?? document.getElementById(button.dataset.copyTarget).textContent;
+            const ok = await copyText(text.trim());
+            const label = button.querySelector('.copy-label') || button;
+            button.dataset.label = button.dataset.label || label.textContent;
+
+            label.textContent = ok ? 'Copied!' : 'Press Ctrl+C';
+            button.classList.toggle('copied', ok);
+            clearTimeout(button.resetTimer);
+            button.resetTimer = setTimeout(() => {
+                label.textContent = button.dataset.label;
+                button.classList.remove('copied');
+            }, 1800);
+        });
+
+        // Hero tag picker
+        const pullCmd = document.getElementById('pull-cmd');
+        const tagButtons = document.querySelectorAll('.tag-pick');
+        tagButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                tagButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+                pullCmd.textContent = 'docker pull almossaidllc/php-laravel-base:' + button.dataset.tag;
+            });
+        });
+
+        // Code tabs
+        document.querySelectorAll('[role="tablist"]').forEach((list) => {
+            const tabs = [...list.querySelectorAll('[role="tab"]')];
+            const select = (tab) => {
+                tabs.forEach((other) => {
+                    const selected = other === tab;
+                    other.setAttribute('aria-selected', String(selected));
+                    other.tabIndex = selected ? 0 : -1;
+                    document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
+                });
+            };
+            tabs.forEach((tab, index) => {
+                tab.addEventListener('click', () => select(tab));
+                tab.addEventListener('keydown', (event) => {
+                    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+                    const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+                    select(next);
+                    next.focus();
+                });
+            });
+        });
+
+        // Navigation: background on scroll, mobile menu, active section
+        const nav = document.getElementById('nav');
+        const navLinks = document.getElementById('nav-links');
+        const navToggle = document.getElementById('nav-toggle');
+
+        const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        navToggle.addEventListener('click', () => {
+            const open = navLinks.classList.toggle('open');
+            navToggle.setAttribute('aria-expanded', String(open));
+        });
+
+        navLinks.addEventListener('click', (event) => {
+            if (event.target.closest('a')) {
+                navLinks.classList.remove('open');
+                navToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        if ('IntersectionObserver' in window) {
+            const links = new Map([...navLinks.querySelectorAll('a')].map((a) => [a.getAttribute('href').slice(1), a]));
+            const sectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    links.forEach((a) => a.classList.remove('active'));
+                    links.get(entry.target.id)?.classList.add('active');
+                });
+            }, { rootMargin: '-45% 0px -50% 0px' });
+            links.forEach((_, id) => {
+                const section = document.getElementById(id);
+                if (section) sectionObserver.observe(section);
+            });
+
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('in');
+                    revealObserver.unobserve(entry.target);
+                });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+        } else {
+            document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+        }
+
+        // Security banner
+        const advisory = document.getElementById('advisory');
+        const advisoryKey = 'advisory-2026-10-dismissed';
+        try {
+            if (localStorage.getItem(advisoryKey)) advisory.classList.add('hidden');
+        } catch (e) {}
+        document.getElementById('advisory-close').addEventListener('click', () => {
+            advisory.classList.add('hidden');
+            try { localStorage.setItem(advisoryKey, '1'); } catch (e) {}
+        });
     </script>
 </body>
 </html>

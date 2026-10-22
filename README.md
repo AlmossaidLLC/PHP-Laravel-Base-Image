@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./logo.svg" width="180" alt="PHP Laravel Base Image Logo">
+  <img src="./logos/logo-v2.svg" width="180" alt="PHP Laravel Base Image Logo">
 </p>
 
 <h1 align="center">PHP Laravel Base Image</h1>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/PHP-8.2%20|%208.3%20|%208.4-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP Versions">
+  <img src="https://img.shields.io/badge/PHP-8.2%20|%208.3%20|%208.4%20|%208.5-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP Versions">
   <img src="https://img.shields.io/badge/Laravel-Ready-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel Ready">
   <img src="https://img.shields.io/badge/Docker-Multi--Platform-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker">
 </p>
@@ -19,7 +19,7 @@
 
 - 🚀 **Optimized for Laravel** - Pre-configured PHP settings and extensions
 - 🏗️ **Multi-Platform** - Supports `linux/amd64` and `linux/arm64`
-- 📦 **Multiple PHP Versions** - 8.2, 8.3, and 8.4
+- 📦 **Multiple PHP Versions** - 8.2, 8.3, 8.4, and 8.5
 - ⚡ **OPcache + JIT** - Enabled for maximum performance
 - 🛠️ **Global Tools** - Composer, Laravel Installer, PHPUnit, Pest, and more
 - 🔒 **Security** - Non-root user available, minimal attack surface
@@ -29,12 +29,16 @@
 Pull the pre-built image from Docker Hub:
 
 ```bash
-# Pull latest (PHP 8.4)
+# Pull latest (PHP 8.5)
 docker pull almossaidllc/php-laravel-base:latest
 
 # Or specific PHP version
+docker pull almossaidllc/php-laravel-base:8.4
 docker pull almossaidllc/php-laravel-base:8.3
 docker pull almossaidllc/php-laravel-base:8.2
+
+# Or pin an exact patch release
+docker pull almossaidllc/php-laravel-base:8.4.27
 ```
 
 ## Quick Start
@@ -148,6 +152,14 @@ Get your Docker Hub token at: https://hub.docker.com/settings/security
 
 ### Build Commands
 
+PHP versions are pinned to exact patch releases in `PHP_VERSIONS` at the top of `build.sh`
+(and in the matrix of `.github/workflows/__docker-build.yml`). Commands accept either the
+minor (`8.4`) or the exact patch release (`8.4.27`). Multi-platform builds push both the
+`8.4` and `8.4.27` tags.
+
+When php.net publishes a security release, bump the patch versions in both files and run
+`./build.sh all`.
+
 ```bash
 # Build locally for testing
 ./build.sh local 8.3
@@ -231,15 +243,17 @@ volumes:
 | 8.2 | ~380MB |
 | 8.3 | ~382MB |
 | 8.4 | ~385MB |
+| 8.5 | ~355MB |
 
 ## Tags
 
 | Tag | PHP Version | Description |
 |-----|-------------|-------------|
-| `latest` | 8.4 | Latest stable |
-| `8.4` | 8.4.x | PHP 8.4 |
-| `8.3` | 8.3.x | PHP 8.3 (LTS recommended) |
-| `8.2` | 8.2.x | PHP 8.2 |
+| `latest` | 8.5.12 | Latest stable |
+| `8.5` / `8.5.12` | 8.5.12 | PHP 8.5 |
+| `8.4` / `8.4.27` | 8.4.27 | PHP 8.4 |
+| `8.3` / `8.3.36` | 8.3.36 | PHP 8.3 (security fixes until Dec 2027) |
+| `8.2` / `8.2.35` | 8.2.35 | PHP 8.2 (end of life Dec 31, 2026) |
 
 ## Running Tests
 
@@ -261,6 +275,18 @@ docker run --rm -v $(pwd):/var/www/html yourusername/php-laravel-base:8.3 \
 - Minimal Alpine base image
 - No unnecessary packages
 - Regular security updates via base image
+- Alpine packages upgraded at build time
+
+### Security Advisories
+
+| Date | CVE | Severity | Fixed in |
+|------|-----|----------|----------|
+| 2026-10-21 | [CVE-2026-109618](https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w) (RCE via OOM corruption) | Critical | 8.2.35, 8.3.36, 8.4.27, 8.5.12 |
+| 2026-10-21 | [CVE-2026-109619](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp) (RCE via stale global state) | Critical | 8.2.35, 8.3.36, 8.4.27, 8.5.12 |
+
+Both vulnerabilities allow unauthenticated remote code execution against PHP-FPM. Re-pull your
+tag (`docker pull almossaidllc/php-laravel-base:<tag>`) and rebuild images built on top of it.
+Verify with `docker run --rm almossaidllc/php-laravel-base:8.4 php -v`.
 
 ## Troubleshooting
 

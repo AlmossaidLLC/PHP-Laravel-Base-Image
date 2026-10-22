@@ -1,5 +1,6 @@
 # Build arguments for versioning
-ARG PHP_VERSION=8.3
+# Use an exact patch release (e.g. 8.3.36) so the patched base image is guaranteed
+ARG PHP_VERSION=8.3.36
 
 FROM php:${PHP_VERSION}-fpm-alpine
 
@@ -23,7 +24,8 @@ ENV COMPOSER_HOME=/root/.composer \
 # ==========================================
 # RUNTIME DEPENDENCIES
 # ==========================================
-RUN apk add --no-cache \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
     # Core utilities
     bash \
     curl \
@@ -86,12 +88,13 @@ RUN apk add --no-cache --virtual .build-deps \
         bcmath \
         zip \
         intl \
-        opcache \
         gd \
         exif \
         soap \
         xsl \
         sockets \
+    # OPcache is a shared extension up to PHP 8.4 and built into PHP from 8.5
+    && if ! php -m | grep -q '^Zend OPcache$'; then docker-php-ext-install opcache; fi \
     # Install PECL extensions
     && pecl install redis \
     && pecl install imagick \
