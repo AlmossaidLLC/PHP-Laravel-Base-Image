@@ -18,11 +18,10 @@ DOCKER_USERNAME="${DOCKER_USERNAME:-your-dockerhub-username}"
 DOCKER_TOKEN="${DOCKER_TOKEN:-}"
 IMAGE_NAME="${IMAGE_NAME:-php-laravel-base}"
 PLATFORMS="linux/amd64,linux/arm64"
+BUILDX_BUILDER="multiplatform-builder"
 
-# PHP versions to build, pinned to exact patch releases so a stale cached base
-# image can never be reused. Bump these whenever php.net ships a security release.
-# Current: fixes CVE-2026-109618 and CVE-2026-109619 (released 2026-10-21).
-PHP_VERSIONS=("8.2.35" "8.3.36" "8.4.27" "8.5.12")
+# Read the pinned releases shared with CI and the smoke tests.
+source "${SCRIPT_DIR}/php-versions.sh"
 
 # Colors for output
 RED='\033[0;31m'
@@ -34,7 +33,7 @@ echo -e "${GREEN}===========================================${NC}"
 echo -e "${GREEN}  PHP Laravel Base Image Builder${NC}"
 echo -e "${GREEN}===========================================${NC}"
 
-# Resolve "8.4" or "8.4.27" to the pinned patch release from PHP_VERSIONS
+# Resolve "8.4" or "8.4.29" to the pinned patch release from PHP_VERSIONS
 resolve_php_version() {
     local requested=$1
     local v
@@ -52,8 +51,21 @@ latest_php_version() {
     echo "${PHP_VERSIONS[${#PHP_VERSIONS[@]}-1]}"
 }
 
+# Verify the Docker engine is reachable before logging in or building.
+check_docker_engine() {
+    local docker_error
+    if ! docker_error=$(docker info --format '{{.ServerVersion}}' 2>&1); then
+        echo -e "${RED}Error: Docker engine is unavailable.${NC}" >&2
+        echo "$docker_error" >&2
+        echo "Start your Docker engine (OrbStack or Docker Desktop), then retry." >&2
+        echo "Check the active Docker context with: docker context ls" >&2
+        exit 1
+    fi
+}
+
 # Check if logged in to Docker Hub
 check_docker_login() {
+    check_docker_engine
     echo -e "\n${YELLOW}Checking Docker Hub authentication...${NC}"
     
     # If token is provided, login automatically
@@ -78,47 +90,63 @@ check_docker_login() {
 
 # Setup buildx builder for multi-platform builds
 setup_buildx() {
+    check_docker_engine
     echo -e "\n${YELLOW}Setting up Docker Buildx...${NC}"
-    
-    # Recreate the builder if it is missing or bound to an unreachable Docker engine
-    if ! docker buildx inspect multiplatform-builder --bootstrap &>/dev/null; then
+
+    # Inspect can return success even when its output reports a failed node.
+    local builder_status
+    if ! builder_status=$(docker buildx inspect "$BUILDX_BUILDER" --bootstrap 2>&1); then
         echo "Creating new buildx builder..."
-        docker buildx rm multiplatform-builder &>/dev/null || true
-        docker buildx create --name multiplatform-builder --driver docker-container --bootstrap
+        docker buildx rm "$BUILDX_BUILDER" &>/dev/null || true
+        docker buildx create --name "$BUILDX_BUILDER" --driver docker-container --bootstrap
+        builder_status=$(docker buildx inspect "$BUILDX_BUILDER" --bootstrap 2>&1) || true
+    fi
+
+    if ! grep -qE '^[[:space:]]*Status:[[:space:]]+running' <<< "$builder_status" ||
+        grep -qE '^[[:space:]]*Error:' <<< "$builder_status"; then
+        echo -e "${RED}Error: Docker Buildx builder is unavailable.${NC}" >&2
+        echo "$builder_status" >&2
+        echo "Check your builder with: docker buildx ls" >&2
+        exit 1
     fi
     
-    docker buildx use multiplatform-builder
-    echo -e "${GREEN}Buildx ready!${NC}"
+    if ! grep -qE '^Driver:[[:space:]]+docker-container[[:space:]]*$' <<< "$builder_status"; then
+        echo -e "${RED}Error: Buildx builder must use the docker-container driver.${NC}" >&2
+        echo "$builder_status" >&2
+        exit 1
+    fi
+
+    docker buildx use "$BUILDX_BUILDER"
+    echo -e "${GREEN}Buildx ready! (${BUILDX_BUILDER}, docker-container)${NC}"
 }
 
 # Build and push a specific PHP version
-# Tags: <minor> (e.g. 8.4), <patch> (e.g. 8.4.27) and any extra tags passed after the version
+# Tags: <minor>, <patch>, and latest for the highest configured version.
 build_version() {
     local php_version
     php_version=$(resolve_php_version "$1") || exit 1
-    shift
     local minor_version="${php_version%.*}"
     local repo="${DOCKER_USERNAME}/${IMAGE_NAME}"
     local tag_args=(--tag "${repo}:${minor_version}" --tag "${repo}:${php_version}")
-    local extra_tag
-    for extra_tag in "$@"; do
-        tag_args+=(--tag "${repo}:${extra_tag}")
-    done
+    if [[ "$php_version" == "$(latest_php_version)" ]]; then
+        tag_args+=(--tag "${repo}:latest")
+    fi
     
     echo -e "\n${YELLOW}Building PHP ${php_version}...${NC}"
-    echo -e "Image: ${repo}:${minor_version} (also: ${php_version}${*:+ $*})"
+    echo -e "Tags: ${tag_args[*]}"
     echo -e "Platforms: ${PLATFORMS}"
     echo -e "${YELLOW}Note: Multi-platform builds can take 20-30+ minutes. Please be patient...${NC}"
     echo -e "${YELLOW}Building for both amd64 and arm64 architectures...${NC}\n"
     
     if docker buildx build \
+        --builder "${BUILDX_BUILDER}" \
         --platform "${PLATFORMS}" \
         --build-arg PHP_VERSION="${php_version}" \
         --pull \
         "${tag_args[@]}" \
         --push \
         --progress=plain \
-        .; then
+        "${SCRIPT_DIR}"; then
         echo -e "\n${GREEN}✓ PHP ${php_version} built and pushed successfully!${NC}"
         echo -e "${GREEN}✓ Image now supports both linux/amd64 and linux/arm64${NC}"
     else
@@ -133,12 +161,13 @@ build_latest() {
     latest_version=$(latest_php_version)
     
     echo -e "\n${YELLOW}Building 'latest' tag (PHP ${latest_version})...${NC}"
-    build_version "${latest_version}" latest
+    build_version "${latest_version}"
     echo -e "${GREEN}✓ Latest tag pushed successfully!${NC}"
 }
 
 # Build single version locally (for testing)
 build_local() {
+    check_docker_engine
     local php_version
     php_version=$(resolve_php_version "${1:-8.3}") || exit 1
     local full_tag="${IMAGE_NAME}:${php_version%.*}"
@@ -149,7 +178,7 @@ build_local() {
         --build-arg PHP_VERSION="${php_version}" \
         --pull \
         --tag "${full_tag}" \
-        .
+        "${SCRIPT_DIR}"
     
     echo -e "${GREEN}✓ Local build complete: ${full_tag}${NC}"
 }
@@ -177,7 +206,7 @@ build_and_push_single() {
         --build-arg PHP_VERSION="${php_version}" \
         --pull \
         --tag "${full_tag}" \
-        .
+        "${SCRIPT_DIR}"
     
     echo -e "\n${YELLOW}Pushing to Docker Hub...${NC}"
     docker push "${full_tag}"
@@ -274,7 +303,7 @@ usage() {
     echo -e "  ${GREEN}DOCKER_USERNAME${NC}  Your Docker Hub username"
     echo -e "  ${GREEN}DOCKER_TOKEN${NC}     Your Docker Hub access token"
     echo -e "\nSupported PHP versions (pinned): ${PHP_VERSIONS[*]}"
-    echo -e "Pass either the minor (8.4) or the exact patch release (8.4.27)."
+    echo -e "Pass either the minor (8.4) or the exact patch release (8.4.29)."
     echo -e "\nExamples:"
     echo -e "  $0 local 8.3              # Build locally for testing"
     echo -e "  $0 version 8.4            # Build and push 8.4 (multi-platform) ${GREEN}← RECOMMENDED${NC}"
@@ -290,11 +319,7 @@ main() {
             check_docker_login
             setup_buildx
             for version in "${PHP_VERSIONS[@]}"; do
-                if [[ "$version" == "$(latest_php_version)" ]]; then
-                    build_version "$version" latest
-                else
-                    build_version "$version"
-                fi
+                build_version "$version"
             done
             echo -e "\n${GREEN}===========================================${NC}"
             echo -e "${GREEN}All images built and pushed successfully!${NC}"

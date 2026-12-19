@@ -16,7 +16,7 @@ and written to a log file.
 From the repository root:
 
 ```bash
-# Test every published tag (8.2, 8.3, 8.4, 8.5, latest) on amd64 and arm64
+# Test every published tag (8.2, 8.3, 8.4, 8.5, 8.6, latest) on amd64 and arm64
 bash tests/test-images.sh
 ```
 
@@ -41,7 +41,7 @@ For each image and platform:
 The log also records each image's digest, creation date, size, architecture, and the versions
 of Pest, Node.js and npm.
 
-The minimum patched versions are read from `PHP_VERSIONS` in `build.sh`. After a PHP security
+The minimum patched versions are read from `PHP_VERSIONS` in [`php-versions.sh`](../php-versions.sh). After a PHP security
 release, bump the versions there, rebuild with `./build.sh all`, then run this test. Any image
 still on an older PHP version fails with `PHP x.y.z is VULNERABLE`.
 
@@ -54,7 +54,7 @@ bash tests/test-images.sh [logfile] ["<image>|<platform>|<min_php_version>" ...]
 | Argument | Default | Description |
 |----------|---------|-------------|
 | `logfile` | `storage/image-tests-<date>.log` | Where to write the log. Existing files are appended to. |
-| `"<image>\|<platform>\|<min_php_version>"` | every tag in `build.sh` on both platforms, plus `latest` | One image to test. Repeat for more. |
+| `"<image>\|<platform>\|<min_php_version>"` | every configured minor tag on both platforms, plus `latest` | One image to test. Repeat for more. |
 
 | Environment variable | Default | Description |
 |----------------------|---------|-------------|
@@ -71,10 +71,10 @@ bash tests/test-images.sh storage/before-release.log
 PLATFORMS=linux/arm64 bash tests/test-images.sh
 
 # A single tag on one platform
-bash tests/test-images.sh storage/8.4.log "almossaidllc/php-laravel-base:8.4|linux/amd64|8.4.27"
+bash tests/test-images.sh storage/8.4.log "almossaidllc/php-laravel-base:8.4|linux/amd64|8.4.29"
 
 # A local build before pushing (built with: ./build.sh local 8.5)
-bash tests/test-images.sh storage/local.log "php-laravel-base:8.5|linux/arm64|8.5.12"
+bash tests/test-images.sh storage/local.log "php-laravel-base:8.5|linux/arm64|8.5.14"
 ```
 
 Images with a `/` in the name (Docker Hub images) are pulled first. Local images such as
@@ -90,10 +90,10 @@ Each image gets a block of `[PASS]` / `[FAIL]` lines, and a summary is printed a
 
 ```
 ==================================================================
- SUMMARY: 10 passed, 0 failed
+ SUMMARY: 12 passed, 0 failed
 ==================================================================
-  PASS  almossaidllc/php-laravel-base:8.2 (linux/amd64) - PHP 8.2.35
-  PASS  almossaidllc/php-laravel-base:8.2 (linux/arm64) - PHP 8.2.35
+  PASS  almossaidllc/php-laravel-base:8.2 (linux/amd64) - PHP 8.2.37
+  PASS  almossaidllc/php-laravel-base:8.2 (linux/arm64) - PHP 8.2.37
   ...
 ```
 
@@ -103,4 +103,4 @@ be used in CI.
 ## Runtime
 
 Expect roughly 15 to 30 seconds per image and platform after the image is pulled. Emulated
-platforms (amd64 on Apple Silicon) are slower. A full run of 10 images takes about 2 to 5 minutes.
+platforms (amd64 on Apple Silicon) are slower. A full run of 12 image/platform combinations takes about 3 to 6 minutes.

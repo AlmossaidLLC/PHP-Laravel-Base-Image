@@ -10,35 +10,38 @@
 ## Quick Start
 
 ```bash
-# Pull latest (PHP 8.5)
+# Pull latest (PHP 8.6)
 docker pull almossaidllc/php-laravel-base:latest
 
 # Or specific PHP version
+docker pull almossaidllc/php-laravel-base:8.6
+docker pull almossaidllc/php-laravel-base:8.5
 docker pull almossaidllc/php-laravel-base:8.4
 docker pull almossaidllc/php-laravel-base:8.3
 docker pull almossaidllc/php-laravel-base:8.2
 
 # Or pin an exact patch release
-docker pull almossaidllc/php-laravel-base:8.4.27
+docker pull almossaidllc/php-laravel-base:8.4.29
 ```
 
 ## Tags
 
 | Tag | PHP Version | Notes |
 |-----|-------------|-------|
-| `latest`, `8.5`, `8.5.12` | 8.5.12 | 🆕 Newest, recommended for new projects |
-| `8.4`, `8.4.27` | 8.4.27 | Current stable |
-| `8.3`, `8.3.36` | 8.3.36 | Security fixes until Dec 2027 |
-| `8.2`, `8.2.35` | 8.2.35 | ⚠️ PHP 8.2 reaches end of life on Dec 31, 2026 |
+| `latest`, `8.6`, `8.6.1` | 8.6.1 | Newest stable |
+| `8.5`, `8.5.14` | 8.5.14 | Active support |
+| `8.4`, `8.4.29` | 8.4.29 | Security support |
+| `8.3`, `8.3.38` | 8.3.38 | Security fixes until Dec 2027 |
+| `8.2`, `8.2.37` | 8.2.37 | ⚠️ PHP 8.2 reaches end of life on Dec 31, 2026 |
 
 - **Minor tags** (`8.4`) always point to the newest patched build of that version, so use them to receive security fixes automatically.
-- **Patch tags** (`8.4.27`) never change, so use them for fully reproducible builds.
-- `latest` now points to **PHP 8.5** (previously 8.4).
+- **Patch tags** (`8.4.29`) specify the exact PHP patch. Pin an image digest for fully reproducible builds.
+- `latest` targets **PHP 8.6**.
 
 ## Features
 
 ✅ **Multi-Platform**: `linux/amd64` + `linux/arm64` on every tag  
-✅ **PHP Versions**: 8.2, 8.3, 8.4, 8.5  
+✅ **PHP Versions**: 8.2, 8.3, 8.4, 8.5, 8.6
 ✅ **OPcache + JIT**: Enabled for maximum performance  
 ✅ **Alpine-based**: Minimal footprint, OS packages upgraded at build time  
 ✅ **Non-root user**: `appuser` (uid 1000) ready to use  
@@ -52,7 +55,7 @@ docker pull almossaidllc/php-laravel-base:8.4.27
 ## Usage
 
 ```dockerfile
-FROM almossaidllc/php-laravel-base:8.5
+FROM almossaidllc/php-laravel-base:8.6
 
 WORKDIR /var/www/html
 COPY . .
@@ -100,7 +103,7 @@ docker build --pull --no-cache -t my-app .
 docker run --rm my-app php -v
 ```
 
-All tags are tested on both `amd64` and `arm64` before release: PHP version, extensions,
+The repository provides smoke tests for both `amd64` and `arm64`: PHP version, extensions,
 OPcache, php-fpm startup, tools and the non-root user.
 
 ## Links

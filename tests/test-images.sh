@@ -12,11 +12,11 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     exit 0
 fi
 
-# Minimum patched versions come from build.sh so the two never drift apart
-eval "$(grep '^PHP_VERSIONS=' "${ROOT_DIR}/build.sh")"
+# Read the same pinned releases as the build script and CI.
+source "${ROOT_DIR}/php-versions.sh" || exit 1
 
 LOG="${1:-${ROOT_DIR}/storage/image-tests-$(date -u +%Y-%m-%d-%H%M).log}"
-shift
+if [[ $# -gt 0 ]]; then shift; fi
 mkdir -p "$(dirname "$LOG")"
 
 SPECS=("$@")

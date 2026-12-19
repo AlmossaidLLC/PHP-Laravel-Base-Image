@@ -1,6 +1,6 @@
 # Build arguments for versioning
-# Use an exact patch release (e.g. 8.3.36) so the patched base image is guaranteed
-ARG PHP_VERSION=8.3.36
+# Use an exact patch release (e.g. 8.3.38) so the patched base image is guaranteed
+ARG PHP_VERSION=8.3.38
 
 FROM php:${PHP_VERSION}-fpm-alpine
 
@@ -95,13 +95,28 @@ RUN apk add --no-cache --virtual .build-deps \
         sockets \
     # OPcache is a shared extension up to PHP 8.4 and built into PHP from 8.5
     && if ! php -m | grep -q '^Zend OPcache$'; then docker-php-ext-install opcache; fi \
-    # Install PECL extensions
-    && pecl install redis \
-    && pecl install imagick \
-    && docker-php-ext-enable redis imagick \
+    # PHP 8.6 removes PECL. Build compatible Redis and Imagick sources directly.
+    # Use pinned upstream revisions until both extensions publish compatible stable releases.
+    && if command -v pecl >/dev/null 2>&1; then \
+        pecl install redis \
+        && pecl install imagick \
+        && docker-php-ext-enable redis imagick; \
+    else \
+        mkdir -p /tmp/redis /tmp/imagick \
+        && curl --fail --silent --show-error --location --retry 3 \
+            https://pecl.php.net/get/redis-6.4.0RC3.tgz -o /tmp/redis.tgz \
+        && echo 'c5d77fdc847ace8168e5aa6167257d0c5fd0e4eda12c27477733f1548fd98b92  /tmp/redis.tgz' | sha256sum -c - \
+        && tar -xzf /tmp/redis.tgz --strip-components=1 -C /tmp/redis \
+        && curl --fail --silent --show-error --location --retry 3 \
+            https://codeload.github.com/Imagick/imagick/tar.gz/6e058f221ce6e51173608b99da6e47e45b621934 -o /tmp/imagick.tgz \
+        && echo '1adf8e5e305e4a4224320323790407d8a64ad7274472dc97189641876b920a3e  /tmp/imagick.tgz' | sha256sum -c - \
+        && tar -xzf /tmp/imagick.tgz --strip-components=1 -C /tmp/imagick \
+        && docker-php-ext-install -j$(nproc) /tmp/redis /tmp/imagick; \
+    fi \
     # Cleanup
     && apk del .build-deps \
-    && rm -rf /tmp/* /var/cache/apk/* /usr/src/*
+    && rm -rf /tmp/* /var/cache/apk/* /usr/src/* \
+    && php -r 'exit(extension_loaded("redis") && extension_loaded("imagick") ? 0 : 1);'
 
 # ==========================================
 # PHP CONFIGURATION (Optimized for Laravel)

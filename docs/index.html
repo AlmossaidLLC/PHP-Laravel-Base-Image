@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A production-ready, multi-platform Docker base image for Laravel. PHP 8.2 to 8.5 on Alpine, with OPcache + JIT, 16 extensions, Composer, Pest and more, for linux/amd64 and linux/arm64.">
-    <meta name="keywords" content="PHP, Laravel, Docker, Docker Image, PHP 8.2, PHP 8.3, PHP 8.4, PHP 8.5, Docker Hub, Alpine, PHP-FPM, OPcache, JIT">
+    <meta name="description" content="A production-ready, multi-platform Docker base image for Laravel. PHP 8.2 to 8.6 on Alpine, with OPcache + JIT, 16 extensions, Composer, Pest and more, for linux/amd64 and linux/arm64.">
+    <meta name="keywords" content="PHP, Laravel, Docker, Docker Image, PHP 8.2, PHP 8.3, PHP 8.4, PHP 8.5, PHP 8.6, Docker Hub, Alpine, PHP-FPM, OPcache, JIT">
     <meta name="theme-color" content="#12122a">
     <title>PHP Laravel Base Image - AlmossaidLLC</title>
     <link rel="icon" type="image/svg+xml" href="logo-v2.svg">
 
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="PHP Laravel Base Image">
-    <meta property="og:description" content="A production-ready, multi-platform Docker base image for Laravel. PHP 8.2 to 8.5, OPcache + JIT, amd64 + arm64.">
+    <meta property="og:description" content="A production-ready, multi-platform Docker base image for Laravel. PHP 8.2 to 8.6, OPcache + JIT, amd64 + arm64.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://almossaidllc.github.io/PHP-Laravel-Base-Image">
     <meta name="twitter:card" content="summary">
@@ -1361,7 +1361,7 @@
 
             <div class="hero-eyebrow">
                 <span class="dot"></span>
-                PHP 8.2 &middot; 8.3 &middot; 8.4 &middot; 8.5 &mdash; patched &amp; tested
+                PHP 8.2 &middot; 8.3 &middot; 8.4 &middot; 8.5 &middot; 8.6
             </div>
 
             <h1>The <span class="gradient-text">production-ready</span><br>base image for Laravel</h1>
@@ -1371,6 +1371,7 @@
             <div class="pull-box">
                 <div class="tag-picker" role="group" aria-label="Choose an image tag">
                     <button class="tag-pick" data-tag="latest" aria-pressed="true">latest</button>
+                    <button class="tag-pick" data-tag="8.6" aria-pressed="false">8.6</button>
                     <button class="tag-pick" data-tag="8.5" aria-pressed="false">8.5</button>
                     <button class="tag-pick" data-tag="8.4" aria-pressed="false">8.4</button>
                     <button class="tag-pick" data-tag="8.3" aria-pressed="false">8.3</button>
@@ -1452,8 +1453,8 @@
                         <div class="icon purple">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg>
                         </div>
-                        <h3>PHP 8.2 to 8.5</h3>
-                        <p>Pinned to exact patch releases. Follow a minor tag for fixes, or pin a patch tag for reproducible builds.</p>
+                        <h3>PHP 8.2 to 8.6</h3>
+                        <p>Pinned to exact patch releases. Follow a minor tag for fixes, or pin an image digest for reproducible builds.</p>
                     </article>
                     <article class="card reveal">
                         <div class="icon purple">
@@ -1473,15 +1474,15 @@
                         <div class="icon green">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                         </div>
-                        <h3>Tested every release</h3>
-                        <p>Each tag is smoke-tested on both architectures: PHP version, extensions, OPcache, php-fpm and tools.</p>
+                        <h3>Smoke tests included</h3>
+                        <p>Smoke tests cover both architectures, including PHP version, extensions, OPcache, php-fpm and tools.</p>
                     </article>
                     <article class="card reveal">
                         <div class="icon blue">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                         </div>
                         <h3>Health check built in</h3>
-                        <p>A Docker <code>HEALTHCHECK</code> validates the php-fpm config every 30s, so orchestrators know when it's ready.</p>
+                        <p>A Docker <code>HEALTHCHECK</code> validates the php-fpm config every 30s, to detect invalid configuration.</p>
                     </article>
                 </div>
             </div>
@@ -1585,7 +1586,7 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
                             <span class="copy-label">Copy</span>
                         </button>
-<pre class="code" id="code-dockerfile"><code><span class="tk-k">FROM</span> <span class="tk-v">almossaidllc/php-laravel-base:8.5</span>
+<pre class="code" id="code-dockerfile"><code><span class="tk-k">FROM</span> <span class="tk-v">almossaidllc/php-laravel-base:8.6</span>
 
 <span class="tk-k">WORKDIR</span> /var/www/html
 
@@ -1611,7 +1612,7 @@
                         </button>
 <pre class="code" id="code-compose"><code><span class="tk-k">services:</span>
   <span class="tk-k">app:</span>
-    <span class="tk-k">image:</span> <span class="tk-v">almossaidllc/php-laravel-base:8.5</span>
+    <span class="tk-k">image:</span> <span class="tk-v">almossaidllc/php-laravel-base:8.6</span>
     <span class="tk-k">volumes:</span>
       - ./:/var/www/html
     <span class="tk-k">environment:</span>
@@ -1644,7 +1645,7 @@
                         </button>
 <pre class="code" id="code-new"><code><span class="tk-c"># Create a new Laravel app without installing PHP locally</span>
 docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/app <span class="tk-p">-w</span> /app \
-    <span class="tk-v">almossaidllc/php-laravel-base:8.5</span> \
+    <span class="tk-v">almossaidllc/php-laravel-base:8.6</span> \
     laravel new my-project</code></pre>
                         <div class="panel-note">Composer and the Laravel Installer are already on the <code>PATH</code>.</div>
                     </div>
@@ -1655,13 +1656,13 @@ docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/a
                             <span class="copy-label">Copy</span>
                         </button>
 <pre class="code" id="code-test"><code><span class="tk-c"># Run Pest</span>
-docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/var/www/html <span class="tk-v">almossaidllc/php-laravel-base:8.5</span> pest
+docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/var/www/html <span class="tk-v">almossaidllc/php-laravel-base:8.6</span> pest
 
 <span class="tk-c"># Run PHPUnit</span>
-docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/var/www/html <span class="tk-v">almossaidllc/php-laravel-base:8.5</span> phpunit
+docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/var/www/html <span class="tk-v">almossaidllc/php-laravel-base:8.6</span> phpunit
 
 <span class="tk-c"># Fix code style</span>
-docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/var/www/html <span class="tk-v">almossaidllc/php-laravel-base:8.5</span> php-cs-fixer fix</code></pre>
+docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/var/www/html <span class="tk-v">almossaidllc/php-laravel-base:8.6</span> php-cs-fixer fix</code></pre>
                         <div class="panel-note">Test your app on every PHP version by changing only the tag.</div>
                     </div>
                 </div>
@@ -1674,20 +1675,35 @@ docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/v
                 <div class="section-head reveal">
                     <span class="eyebrow">Versions &amp; tags</span>
                     <h2>Pick your PHP</h2>
-                    <p>All tags are multi-platform and were rebuilt on the latest patched PHP releases.</p>
+                    <p>Configured releases target both AMD64 and ARM64.</p>
                 </div>
 
                 <div class="version-grid">
                     <article class="card version-card featured reveal">
                         <div class="version-top">
-                            <div class="version-number">8.5</div>
+                            <div class="version-number">8.6</div>
                             <span class="status recommended">Recommended</span>
                         </div>
-                        <div class="version-patch">PHP 8.5.12</div>
+                        <div class="version-patch">PHP 8.6.1</div>
                         <ul class="version-meta">
-                            <li><span>Tags</span><span><code>latest</code> <code>8.5</code> <code>8.5.12</code></span></li>
+                            <li><span>Tags</span><span><code>latest</code> <code>8.6</code> <code>8.6.1</code></span></li>
                             <li><span>Status</span><span>Newest release</span></li>
-                            <li><span>Size</span><span>~355 MB</span></li>
+                            <li><span>Size</span><span>Pending measurement</span></li>
+                        </ul>
+                        <button class="copy-btn" data-copy="docker pull almossaidllc/php-laravel-base:8.6">
+                            <span class="copy-label">Copy pull command</span>
+                        </button>
+                    </article>
+                    <article class="card version-card reveal">
+                        <div class="version-top">
+                            <div class="version-number">8.5</div>
+                            <span class="status stable">Stable</span>
+                        </div>
+                        <div class="version-patch">PHP 8.5.14</div>
+                        <ul class="version-meta">
+                            <li><span>Tags</span><span><code>8.5</code> <code>8.5.14</code></span></li>
+                            <li><span>Status</span><span>Active support</span></li>
+                            <li><span>Size</span><span>~355 MB (previous build)</span></li>
                         </ul>
                         <button class="copy-btn" data-copy="docker pull almossaidllc/php-laravel-base:8.5">
                             <span class="copy-label">Copy pull command</span>
@@ -1698,9 +1714,9 @@ docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/v
                             <div class="version-number">8.4</div>
                             <span class="status stable">Stable</span>
                         </div>
-                        <div class="version-patch">PHP 8.4.27</div>
+                        <div class="version-patch">PHP 8.4.29</div>
                         <ul class="version-meta">
-                            <li><span>Tags</span><span><code>8.4</code> <code>8.4.27</code></span></li>
+                            <li><span>Tags</span><span><code>8.4</code> <code>8.4.29</code></span></li>
                             <li><span>Status</span><span>Active support</span></li>
                             <li><span>Size</span><span>~385 MB</span></li>
                         </ul>
@@ -1713,9 +1729,9 @@ docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/v
                             <div class="version-number">8.3</div>
                             <span class="status security">Security</span>
                         </div>
-                        <div class="version-patch">PHP 8.3.36</div>
+                        <div class="version-patch">PHP 8.3.38</div>
                         <ul class="version-meta">
-                            <li><span>Tags</span><span><code>8.3</code> <code>8.3.36</code></span></li>
+                            <li><span>Tags</span><span><code>8.3</code> <code>8.3.38</code></span></li>
                             <li><span>Status</span><span>Fixes until Dec 2027</span></li>
                             <li><span>Size</span><span>~382 MB</span></li>
                         </ul>
@@ -1728,9 +1744,9 @@ docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/v
                             <div class="version-number">8.2</div>
                             <span class="status eol">EOL soon</span>
                         </div>
-                        <div class="version-patch">PHP 8.2.35</div>
+                        <div class="version-patch">PHP 8.2.37</div>
                         <ul class="version-meta">
-                            <li><span>Tags</span><span><code>8.2</code> <code>8.2.35</code></span></li>
+                            <li><span>Tags</span><span><code>8.2</code> <code>8.2.37</code></span></li>
                             <li><span>Status</span><span>End of life Dec 31, 2026</span></li>
                             <li><span>Size</span><span>~380 MB</span></li>
                         </ul>
@@ -1751,7 +1767,7 @@ docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/v
                         <div class="icon purple">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
                         </div>
-                        <div><strong>Patch tags</strong> like <code>8.4.27</code> never change. Use them for fully reproducible builds. <code>latest</code> now points to PHP 8.5.</div>
+                        <div><strong>Patch tags</strong> like <code>8.4.29</code> specify the exact PHP patch. Pin the image digest for reproducible builds. <code>latest</code> targets PHP 8.6.</div>
                     </div>
                 </div>
             </div>
@@ -1846,7 +1862,7 @@ docker run <span class="tk-p">--rm -v</span> <span class="tk-v">$(pwd)</span>:/v
                         </a>
 
                         <div class="card tested reveal">
-                            <h3>Every tag is tested before release</h3>
+                            <h3>Image smoke tests</h3>
                             <ul>
                                 <li>Patched PHP version</li>
                                 <li>All extensions load</li>

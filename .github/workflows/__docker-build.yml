@@ -7,34 +7,45 @@ on:
       - 'v*'
   pull_request:
     branches: [main, master]
-  # Allow manual trigger
   workflow_dispatch:
     inputs:
       php_version:
-        description: 'PHP Version to build (leave empty for all)'
+        description: 'PHP minor or exact patch to build (leave empty for all)'
         required: false
         default: ''
 
 env:
-  DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+  DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME || 'almossaidllc' }}
   IMAGE_NAME: php-laravel-base
 
 jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read configured PHP versions
+        id: matrix
+        env:
+          REQUESTED_VERSION: ${{ inputs.php_version }}
+        shell: bash
+        run: |
+          source php-versions.sh
+          latest="${PHP_VERSIONS[${#PHP_VERSIONS[@]}-1]}"
+          matrix=$(printf '%s\n' "${PHP_VERSIONS[@]}" | jq -Rnc \
+            --arg requested "$REQUESTED_VERSION" --arg latest "$latest" '
+              [inputs | {php_patch: ., php_version: (split(".")[:2] | join(".")), latest: (. == $latest)}
+              | select($requested == "" or .php_version == $requested or .php_patch == $requested)]
+              | if length == 0 then error("Unsupported PHP version") else {include: .} end')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: versions
     runs-on: ubuntu-latest
     strategy:
-      matrix:
-        # Keep in sync with PHP_VERSIONS in build.sh
-        include:
-          - php_version: '8.2'
-            php_patch: '8.2.35'
-          - php_version: '8.3'
-            php_patch: '8.3.36'
-          - php_version: '8.4'
-            php_patch: '8.4.27'
-          - php_version: '8.5'
-            php_patch: '8.5.12'
-    
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.versions.outputs.matrix) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,6 +72,7 @@ jobs:
             type=raw,value=${{ matrix.php_version }}
             type=raw,value=${{ matrix.php_patch }}
             type=raw,value=${{ matrix.php_version }}-{{sha}}
+            type=raw,value=latest,enable=${{ matrix.latest }}
 
       - name: Build and push
         uses: docker/build-push-action@v5
@@ -73,40 +85,5 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             PHP_VERSION=${{ matrix.php_patch }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-  # Build the "latest" tag pointing to PHP 8.5
-  build-latest:
-    runs-on: ubuntu-latest
-    needs: build
-    if: github.event_name != 'pull_request'
-    
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_TOKEN }}
-
-      - name: Build and push latest
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          platforms: linux/amd64,linux/arm64
-          pull: true
-          push: true
-          tags: ${{ env.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}:latest
-          build-args: |
-            PHP_VERSION=8.5.12
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=php-${{ matrix.php_version }}
+          cache-to: type=gha,mode=max,scope=php-${{ matrix.php_version }}

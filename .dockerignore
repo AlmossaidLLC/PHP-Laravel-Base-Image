@@ -1,0 +1,8 @@
+.git
+.env
+.env.*
+.vscode
+.idea
+storage
+*.log
+.DS_Store
